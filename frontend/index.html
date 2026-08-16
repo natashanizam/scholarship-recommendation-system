@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholarship Recommendation System — East West University</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/site.css">
+
+<style>
+.navbar {
+    background: #f5eee9 !important;
+}
+</style>
+
+
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="brand">
+    <img src="images/logo.png" alt="East West University">
+    <div class="brand-text">
+  Scholarship Portal
+  <span style="color: #2563eb;">East West University</span>
+</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#popular">Scholarships</a></li>
+    <li><a href="#deadlines">Deadlines</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#faq">FAQs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#signin" class="btn-nav-signin">Sign In</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">EWU Scholarship Portal</div>
+    <h1>Find scholarships<br>that fit <span style="color: #2563eb;">your profile.</span></h1>
+    <p class="lead">Complete your profile once, and get personalized scholarship recommendations based on your academic background, eligibility, and interests.</p>
+    <div class="hero-ctas">
+      <a href="#popular" class="btn-gold-lg">Browse Scholarships →</a>
+      <a href="#eligibility" class="btn-outline-lg">Check Eligibility</a>
+    </div>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><div class="num" id="statScholarships">—</div><div class="label">Scholarships Available</div></div>
+      <div class="stat"><div class="num" id="statStudents">—</div><div class="label">Students Registered</div></div>
+      <div class="stat"><div class="num" id="statAmount">—</div><div class="label">Total Distributed</div></div>
+      <div class="stat"><div class="num" id="statOrgs">—</div><div class="label">Partner Organizations</div></div>
+    </div>
+  </div>
+
+  <div class="hero-signin-card" id="signin">
+    <h3>Welcome Back</h3>
+    <p class="sub">Sign in to your account to continue</p>
+    <div class="field-group">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com">
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password">
+    </div>
+    <button class="btn btn-navy" style="width:100%; justify-content:center; margin-top:6px;" onclick="login()">Sign In</button>
+    <div class="error-msg" id="loginError"></div>
+    <p style="text-align:center; font-size:12.5px; color:var(--text-muted); margin-top:16px;">
+      New to the portal? <a href="register.html" style="color:var(--navy); font-weight:600; text-decoration:none;">Create an account</a>
+    </p>
+    <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:10px;">
+      Provider / admin? <a href="admin-login.html" style="color:var(--text-muted);">Admin login →</a>
+    </p>
+  </div>
+</section>
+
+<section class="section" id="popular">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Explore</div>
+      <h2>Popular Scholarships</h2>
+    </div>
+    <a href="dashboard.html" class="view-all">View all scholarships →</a>
+  </div>
+  <div class="scholarship-grid" id="popularGrid">
+    <div class="empty-state">Loading scholarships…</div>
+  </div>
+</section>
+
+<section class="section alt" id="how-it-works">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Process</div>
+      <h2>How It Works</h2>
+    </div>
+  </div>
+  <div class="steps-row">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <h4>Create your profile</h4>
+      <p>Register once with your CGPA, department, income, skills and more.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <h4>Get matched</h4>
+      <p>The system compares your profile against every scholarship's eligibility rules automatically.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <h4>Check eligibility</h4>
+      <p>See exactly which criteria you meet and which you don't, before you apply.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <h4>Apply & track</h4>
+      <p>Submit applications and track deadlines from one dashboard.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="eligibility">
+  <div class="elig-widget">
+    <div>
+      <h2>Not sure if you qualify?</h2>
+      <p>Pick a scholarship and enter your CGPA for a quick check. Sign in for a full breakdown against every eligibility criterion, based on your saved profile.</p>
+    </div>
+    <div class="elig-form">
+      <select id="quickCheckScholarship"><option value="">Select a scholarship…</option></select>
+      <input type="number" step="0.01" min="0" max="4" id="quickCheckGpa" placeholder="Your current CGPA (e.g. 3.5)">
+      <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="quickCheckEligibility()">Check Eligibility</button>
+      <div class="elig-result" id="quickCheckResult"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="deadlines">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Don't miss out</div>
+      <h2>Upcoming Deadlines</h2>
+    </div>
+  </div>
+  <div class="deadline-list" id="deadlineList">
+    <div class="empty-state">Loading…</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Community</div>
+      <h2>Student Experiences</h2>
+    </div>
+  </div>
+  <div class="testimonial-grid">
+    <div class="testimonial-card">
+      <p class="quote">"I used to check five different websites every week for scholarship news. Now I just log in once and see what I actually qualify for."</p>
+      <div class="person">
+        <div class="avatar">TA</div>
+        <div><div class="name">Tanjila Akter</div><div class="role">BBA, 6th Semester</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="quote">"The eligibility checker saved me from wasting time on an application I wouldn't have qualified for anyway — it showed exactly which criteria I was missing."</p>
+      <div class="person">
+        <div class="avatar">RH</div>
+        <div><div class="name">Rafiul Hasan</div><div class="role">CSE, 5th Semester</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <p class="quote">"Being able to save scholarships and come back later made a real difference during application season — nothing slipped through the cracks."</p>
+      <div class="person">
+        <div class="avatar">SI</div>
+        <div><div class="name">Sumaiya Islam</div><div class="role">EEE, 7th Semester</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="faq">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Questions</div>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+  </div>
+  <details class="faq-item">
+    <summary>How are scholarships matched to my profile?</summary>
+    <p>Every scholarship has a set of eligibility criteria defined by the organization that posted it (like minimum CGPA, department, or income limit). The system checks your saved profile against those criteria and only recommends scholarships you actually qualify for, ranked by how closely they fit your department, field, and country.</p>
+  </details>
+  <details class="faq-item">
+    <summary>Is my profile information kept private?</summary>
+    <p>Your account is protected by a password, and passwords are stored securely — never in plain text. Your profile is only used to compute your matches and is not shared with anyone outside this system.</p>
+  </details>
+  <details class="faq-item">
+    <summary>Can I apply for more than one scholarship?</summary>
+    <p>Yes. There's no limit — you can apply to every scholarship you're eligible for and track all of them from your dashboard.</p>
+  </details>
+  <details class="faq-item">
+    <summary>What if my CGPA or department changes later?</summary>
+    <p>You can update your profile anytime from the "Edit Profile" option in your dashboard, and your recommendations will refresh automatically.</p>
+  </details>
+</section>
+
+<section class="section" id="contact">
+  <div class="contact-strip">
+    <div>
+      <h3>Have a question about this portal?</h3>
+      <p>Department of Computer Science & Engineering · East West University, Dhaka</p>
+    </div>
+    <a href="#signin" class="btn btn-gold">Get Started →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  © 2026 EWU Scholarship Recommendation System · Department of Computer Science & Engineering, East West University
+</footer>
+
+<script src="js/api.js"></script>
+<script>
+async function login() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const errorEl = document.getElementById('loginError');
+  errorEl.textContent = '';
+
+  try {
+    const res = await apiPost('/api/login', { email, password });
+    localStorage.setItem('student', JSON.stringify(res.student));
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+}
+
+function categoryIcon(category) {
+  const icons = {
+    'Merit': '<path d="M12 2 2 8l10 6 10-6-10-6Z"/><path d="M6 11v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>',
+    'Need Based': '<path d="M12 21C7 16.6 3 13 3 8.8 3 6.1 5.1 4 7.8 4c1.6 0 3.1.8 4.2 2 1.1-1.2 2.6-2 4.2-2C18.9 4 21 6.1 21 8.8c0 4.2-4 7.8-9 12.2Z"/>',
+    'Departmental': '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
+    'External': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/>',
+    'Government': '<path d="M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6"/>'
+  };
+  return icons[category] || icons['Merit'];
+}
+
+function renderScholarshipCard(s) {
+  const catClass = 'cat-' + s.category.replace(' ', '\\ ');
+  return `
+    <a class="sch-card ${catClass}" href="scholarship-detail.html?id=${s.id}">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${categoryIcon(s.category)}</svg></div>
+      <h4>${s.title}</h4>
+      <div class="provider">${s.provider}</div>
+      <div class="desc">${s.description || ''}</div>
+      <div class="amount">${s.amount}</div>
+    </a>
+  `;
+}
+
+async function loadPopular() {
+  try {
+    const results = await apiGet('/api/scholarships?sort=popularity');
+    const top = results.slice(0, 4);
+    document.getElementById('popularGrid').innerHTML = top.length
+      ? top.map(renderScholarshipCard).join('')
+      : '<div class="empty-state">No scholarships posted yet.</div>';
+
+    const select = document.getElementById('quickCheckScholarship');
+    results.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.title + ' — ' + s.provider;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    document.getElementById('popularGrid').innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadDeadlines() {
+  try {
+    const results = await apiGet('/api/scholarships?sort=deadline');
+    const top = results.slice(0, 5);
+    document.getElementById('deadlineList').innerHTML = top.length ? top.map(s => `
+      <a class="deadline-row" href="scholarship-detail.html?id=${s.id}">
+        <div class="deadline-date-box"><div class="d-num">${dayNum(s.deadline)}</div><div class="d-mon">${monthShort(s.deadline)}</div></div>
+        <div>
+          <div class="title">${s.title}</div>
+          <div class="meta">${s.provider} · ${s.amount}</div>
+        </div>
+        <div class="deadline-badge">${timeAgo(s.deadline)}</div>
+      </a>
+    `).join('') : '<div class="empty-state">No upcoming deadlines.</div>';
+  } catch (err) {
+    document.getElementById('deadlineList').innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadStats() {
+  try {
+    const stats = await apiGet('/api/stats');
+    document.getElementById('statScholarships').textContent = stats.totalScholarships + '+';
+    document.getElementById('statStudents').textContent = stats.totalStudents;
+    document.getElementById('statAmount').textContent = stats.totalDistributed >= 100000
+      ? 'BDT' + (stats.totalDistributed / 100000).toFixed(1) + 'L+'
+      : 'BDT' + stats.totalDistributed;
+    document.getElementById('statOrgs').textContent = stats.partnerOrganizations + '+';
+  } catch (err) { /* stats are non-critical */ }
+}
+
+async function quickCheckEligibility() {
+  const scholarshipId = document.getElementById('quickCheckScholarship').value;
+  const gpa = parseFloat(document.getElementById('quickCheckGpa').value);
+  const resultEl = document.getElementById('quickCheckResult');
+
+  if (!scholarshipId || isNaN(gpa)) {
+    resultEl.className = 'elig-result not-eligible';
+    resultEl.textContent = 'Please select a scholarship and enter your CGPA.';
+    return;
+  }
+
+  try {
+    const s = await apiGet(`/api/scholarships/${scholarshipId}`);
+    const cgpaCriterion = (s.eligibilityCriteria || []).find(c => c.field === 'cgpa' && c.operator === 'min');
+    const otherCriteria = (s.eligibilityCriteria || []).filter(c => !(c.field === 'cgpa' && c.operator === 'min'));
+
+    if (cgpaCriterion && gpa < cgpaCriterion.value) {
+      resultEl.className = 'elig-result not-eligible';
+      resultEl.textContent = `❌ Not eligible on CGPA alone — this scholarship requires a minimum CGPA of ${cgpaCriterion.value}, and you entered ${gpa}.`;
+    } else {
+      resultEl.className = 'elig-result eligible';
+      resultEl.textContent = otherCriteria.length
+        ? `✅ You meet the CGPA requirement. This scholarship also checks ${otherCriteria.length} other criteria — sign in for a full breakdown.`
+        : `✅ You meet the CGPA requirement for this scholarship!`;
+    }
+  } catch (err) {
+    resultEl.className = 'elig-result not-eligible';
+    resultEl.textContent = err.message;
+  }
+}
+
+loadStats();
+loadPopular();
+loadDeadlines();
+</script>
+</body>
+</html>

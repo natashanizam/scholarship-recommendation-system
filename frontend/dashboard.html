@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — EWU Scholarship Portal</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="app-topbar">
+  <a href="index.html" class="brand"><img src="images/logo.png" alt="EWU"><div class="brand-text">Scholarship Portal</div></a>
+  <div class="right">
+    <span class="user-chip" id="userChip"></span>
+    <a href="profile-edit.html" class="tlink">Edit Profile</a>
+    <a href="#" onclick="logout()" class="tlink">Logout</a>
+  </div>
+</div>
+
+<div class="app-container">
+
+  <div class="overview-grid">
+    <div class="overview-card">
+      <div class="ov-label">Active Applications</div>
+      <div class="ov-value" id="ovApplications">—</div>
+    </div>
+    <div class="overview-card">
+      <div class="ov-label">Recommended Scholarships</div>
+      <div class="ov-value" id="ovRecommended">—</div>
+    </div>
+    <div class="overview-card">
+      <div class="ov-label">Upcoming Deadline</div>
+      <div class="ov-value" id="ovDeadline" style="font-size:16px;">—</div>
+    </div>
+    <div class="overview-card">
+      <div class="ov-label">Profile Completion</div>
+      <div class="ov-value" id="ovCompletion">—</div>
+      <div class="ov-bar"><div class="ov-bar-fill" id="ovCompletionBar" style="width:0%;"></div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabRecBtn" class="active" onclick="showSection('recommended')">⭐ Recommended</button>
+    <button id="tabBrowseBtn" onclick="showSection('browse')">🔍 Browse & Search</button>
+    <button id="tabSavedBtn" onclick="showSection('saved')">💾 Saved</button>
+    <button id="tabRecentBtn" onclick="showSection('recent')">🕘 Recently Viewed</button>
+    <button id="tabAppsBtn" onclick="showSection('applications')">📄 My Applications</button>
+  </div>
+
+  <div id="section-recommended">
+    <div class="card" style="background:var(--paper);">
+      Scholarships you're currently eligible for, based on your saved profile — ranked by best fit.
+    </div>
+    <div id="recList"></div>
+  </div>
+
+  <div id="section-browse" style="display:none;">
+    <div class="card">
+      <div class="field-group"><label>Search by name, department, or organization</label><input type="text" id="fQuery" placeholder="e.g. Merit, CSE, DAAD"></div>
+      <div class="filter-bar">
+        <div><label>Category</label>
+          <select id="fCategory"><option value="">All</option><option>Merit</option><option>Need Based</option><option>Departmental</option><option>External</option><option>Government</option></select>
+        </div>
+        <div><label>Department</label><input type="text" id="fDepartment" placeholder="e.g. CSE"></div>
+        <div><label>Level</label><select id="fLevel"><option value="">Any</option><option>Undergraduate</option><option>Graduate</option></select></div>
+        <div><label>Sort by</label>
+          <select id="fSort"><option value="newest">Newest</option><option value="deadline">Deadline</option><option value="amount">Amount</option><option value="popularity">Popularity</option></select>
+        </div>
+      </div>
+      <button class="btn btn-navy" onclick="loadBrowse()">Apply Filters</button>
+      <button class="btn btn-outline" onclick="clearFilters()">Clear</button>
+    </div>
+    <div id="browseList"></div>
+  </div>
+
+  <div id="section-saved" style="display:none;"><div id="savedList"></div></div>
+  <div id="section-recent" style="display:none;"><div id="recentList"></div></div>
+
+  <div id="section-applications" style="display:none;">
+    <div id="appsList"></div>
+  </div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script>
+const student = requireStudent();
+document.getElementById('userChip').textContent = `${student.name} · CGPA ${student.cgpa} · ${student.department}`;
+
+function logout() {
+  localStorage.removeItem('student');
+  window.location.href = 'index.html';
+}
+
+function showSection(section) {
+  ['recommended', 'browse', 'saved', 'recent', 'applications'].forEach(s => {
+    document.getElementById('section-' + s).style.display = s === section ? 'block' : 'none';
+  });
+  document.getElementById('tabRecBtn').classList.toggle('active', section === 'recommended');
+  document.getElementById('tabBrowseBtn').classList.toggle('active', section === 'browse');
+  document.getElementById('tabSavedBtn').classList.toggle('active', section === 'saved');
+  document.getElementById('tabRecentBtn').classList.toggle('active', section === 'recent');
+  document.getElementById('tabAppsBtn').classList.toggle('active', section === 'applications');
+
+  if (section === 'recommended') loadRecommendations();
+  if (section === 'browse' && !document.getElementById('browseList').dataset.loaded) loadBrowse();
+  if (section === 'saved') loadSaved();
+  if (section === 'recent') loadRecent();
+  if (section === 'applications') loadApplications();
+}
+
+function renderRow(s, opts = {}) {
+  const daysLeft = timeAgo(s.deadline);
+  return `
+    <div class="card sch-row">
+      <div class="info">
+        <span class="category-tag">${s.category}</span>
+        <h3><a href="scholarship-detail.html?id=${s.id}">${s.title}</a></h3>
+        <div class="meta">${s.provider} · ${s.department} · ${s.level} · ${s.country}</div>
+        <div class="desc">${s.description || ''}</div>
+        <div class="meta">💰 ${s.amount} &nbsp;·&nbsp; ⏳ ${s.deadline} (${daysLeft})</div>
+      </div>
+      <div class="actions-col">
+        ${opts.matchPercent !== undefined ? `<span class="match-badge">${opts.matchPercent}% match</span>` : ''}
+        <a href="scholarship-detail.html?id=${s.id}" class="btn btn-outline btn-sm">View Details</a>
+      </div>
+    </div>
+  `;
+}
+
+async function loadRecommendations() {
+  const container = document.getElementById('recList');
+  container.innerHTML = '<div class="empty-state">Loading recommendations…</div>';
+  try {
+    const results = await apiGet(`/api/recommendations/${student.id}`);
+    container.innerHTML = results.length
+      ? results.map(s => renderRow(s, { matchPercent: s.matchPercent })).join('')
+      : '<div class="empty-state">No matching scholarships yet based on your current profile. Try browsing all scholarships, or update your profile if your CGPA or department has changed.</div>';
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadBrowse() {
+  const container = document.getElementById('browseList');
+  container.innerHTML = '<div class="empty-state">Loading…</div>';
+  document.getElementById('browseList').dataset.loaded = '1';
+
+  const params = new URLSearchParams();
+  const q = document.getElementById('fQuery').value;
+  const category = document.getElementById('fCategory').value;
+  const department = document.getElementById('fDepartment').value;
+  const level = document.getElementById('fLevel').value;
+  const sort = document.getElementById('fSort').value;
+  if (q) params.append('q', q);
+  if (category) params.append('category', category);
+  if (department) params.append('department', department);
+  if (level) params.append('level', level);
+  params.append('sort', sort);
+
+  try {
+    const results = await apiGet(`/api/scholarships?${params.toString()}`);
+    container.innerHTML = results.length ? results.map(s => renderRow(s)).join('') : '<div class="empty-state">No scholarships match these filters.</div>';
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+function clearFilters() {
+  document.getElementById('fQuery').value = '';
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fDepartment').value = '';
+  document.getElementById('fLevel').value = '';
+  document.getElementById('fSort').value = 'newest';
+  loadBrowse();
+}
+
+async function loadSaved() {
+  const container = document.getElementById('savedList');
+  container.innerHTML = '<div class="empty-state">Loading…</div>';
+  try {
+    const results = await apiGet(`/api/students/${student.id}/saved`);
+    container.innerHTML = results.length ? results.map(s => renderRow(s)).join('') : '<div class="empty-state">You haven\'t saved any scholarships yet. Save one from its detail page to see it here.</div>';
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadRecent() {
+  const container = document.getElementById('recentList');
+  container.innerHTML = '<div class="empty-state">Loading…</div>';
+  try {
+    const results = await apiGet(`/api/students/${student.id}/recently-viewed`);
+    container.innerHTML = results.length ? results.map(s => renderRow(s)).join('') : '<div class="empty-state">Scholarships you view will show up here.</div>';
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadApplications() {
+  const container = document.getElementById('appsList');
+  container.innerHTML = '<div class="empty-state">Loading…</div>';
+  try {
+    const results = await apiGet(`/api/students/${student.id}/applications`);
+    container.innerHTML = results.length ? results.map(a => `
+      <div class="card sch-row">
+        <div class="info">
+          <h3><a href="scholarship-detail.html?id=${a.scholarshipId}">${a.title}</a></h3>
+          <div class="meta">Applied on ${a.appliedAt}</div>
+        </div>
+        <div class="actions-col"><span class="match-badge">${a.status}</span></div>
+      </div>
+    `).join('') : '<div class="empty-state">No applications yet. Apply from a scholarship\'s detail page.</div>';
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function loadOverview() {
+  try {
+    const dash = await apiGet(`/api/dashboard/${student.id}`);
+    document.getElementById('ovApplications').textContent = dash.activeApplications;
+    document.getElementById('ovRecommended').textContent = dash.recommendedCount;
+    document.getElementById('ovCompletion').textContent = dash.profileCompletion + '%';
+    document.getElementById('ovCompletionBar').style.width = dash.profileCompletion + '%';
+    if (dash.upcomingDeadlines.length) {
+      const next = dash.upcomingDeadlines[0];
+      document.getElementById('ovDeadline').textContent = next.title;
+    } else {
+      document.getElementById('ovDeadline').textContent = 'None';
+    }
+  } catch (err) { /* non-critical */ }
+}
+
+loadOverview();
+loadRecommendations();
+</script>
+</body>
+</html>

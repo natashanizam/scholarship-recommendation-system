@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Login — EWU Scholarship Portal</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .admin-login-card { max-width: 380px; width: 100%; padding: 20px; }
+  .admin-login-card img { height: 40px; display: block; margin: 0 auto 18px; }
+  .admin-login-card h2 { text-align: center; color: var(--ink); margin-bottom: 4px; }
+  .admin-login-card p.sub { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
+</style>
+</head>
+<body>
+
+<div class="admin-login-card">
+  <img src="images/logo.png" alt="EWU">
+  <h2>Admin / Provider Login</h2>
+  <p class="sub">Manage scholarship listings for EWU Scholarship Portal</p>
+  <div class="card">
+    <div class="field-group"><label>Username</label><input type="text" id="username" placeholder="admin"></div>
+    <div class="field-group"><label>Password</label><input type="password" id="password" placeholder="Enter password"></div>
+    <button class="btn btn-navy" style="width:100%; justify-content:center;" onclick="adminLogin()">Sign In</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+  <p style="text-align:center; font-size:12.5px; color:var(--text-muted);"><a href="index.html">← Back to student portal</a></p>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+async function adminLogin() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const errorEl = document.getElementById('errorMsg');
+  errorEl.textContent = '';
+
+  try {
+    const res = await apiPost('/api/admin/login', { username, password });
+    localStorage.setItem('adminToken', res.token);
+    window.location.href = 'admin.html';
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+}
+</script>
+</body>
+</html>

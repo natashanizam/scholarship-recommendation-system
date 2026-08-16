@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account — EWU Scholarship Portal</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .register-wrap { max-width: 640px; margin: 40px auto 60px; padding: 0 20px; }
+  .register-header { text-align: center; margin-bottom: 28px; }
+  .register-header img { height: 44px; margin-bottom: 14px; }
+  .register-header h1 { font-size: 26px; color: var(--ink); margin-bottom: 6px; }
+  .register-header p { color: var(--text-muted); font-size: 13.5px; }
+  .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin: 22px 0 12px; }
+  .section-label:first-of-type { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<div class="register-wrap">
+  <div class="register-header">
+    <img src="images/logo.png" alt="East West University">
+    <h1>Create your student profile</h1>
+    <p>The more you fill in, the more accurate your scholarship matches will be. Fields marked * are required.</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Account</div>
+    <div class="field-row-2">
+      <div class="field-group"><label>Full Name *</label><input type="text" id="name" placeholder="Your name"></div>
+      <div class="field-group"><label>Student ID</label><input type="text" id="studentId" placeholder="e.g. 2021-1-60-045"></div>
+    </div>
+    <div class="field-row-2">
+      <div class="field-group"><label>Email *</label><input type="email" id="email" placeholder="you@example.com"></div>
+      <div class="field-group"><label>Password *</label><input type="password" id="password" placeholder="Create a password"></div>
+    </div>
+
+    <div class="section-label">Academic Background</div>
+    <div class="field-row-3">
+      <div class="field-group"><label>Department</label>
+        <select id="department">
+          <option>CSE</option><option>EEE</option><option>BBA</option><option>English</option>
+          <option>Economics</option><option>Pharmacy</option><option>Civil Engineering</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field-group"><label>Study Level</label>
+        <select id="level"><option value="Undergraduate">Undergraduate</option><option value="Graduate">Graduate</option></select>
+      </div>
+      <div class="field-group"><label>Semester</label><input type="number" min="1" max="12" id="semester" placeholder="e.g. 6"></div>
+    </div>
+    <div class="field-row-3">
+      <div class="field-group"><label>Current CGPA</label><input type="number" step="0.01" min="0" max="4" id="cgpa" placeholder="e.g. 3.65"></div>
+      <div class="field-group"><label>Credits Completed</label><input type="number" min="0" id="creditsCompleted" placeholder="e.g. 90"></div>
+      <div class="field-group"><label>Field of Study</label><input type="text" id="field" placeholder="e.g. Computer Science"></div>
+    </div>
+    <div class="field-group"><label>Country of Residence</label><input type="text" id="country" placeholder="e.g. Bangladesh"></div>
+
+    <div class="section-label">Background & Eligibility Details</div>
+    <p style="font-size:12.5px; color:var(--text-muted); margin-top:-6px; margin-bottom:14px;">Some scholarships (need-based, government, external) check these — filling them in unlocks more matches.</p>
+    <div class="field-row-2">
+      <div class="field-group"><label>Monthly Family Income (BDT)</label><input type="number" min="0" id="familyIncome" placeholder="e.g. 35000"></div>
+      <div class="field-group"><label>Gender</label>
+        <select id="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="field-group"><label>Disability (optional)</label><input type="text" id="disability" placeholder="Leave blank if not applicable"></div>
+
+    <div class="section-label">Profile & Achievements</div>
+    <div class="field-group"><label>Extracurricular Activities</label><textarea id="extracurricular" rows="2" placeholder="e.g. Debate Club President, Volunteer at local NGO"></textarea></div>
+    <div class="field-group"><label>Research Experience</label><textarea id="researchExperience" rows="2" placeholder="e.g. Co-authored a paper on ML, undergraduate thesis topic"></textarea></div>
+    <div class="field-group"><label>Skills</label><input type="text" id="skills" placeholder="e.g. Python, Data Analysis, Public Speaking"></div>
+    <div class="field-group"><label>Certificates</label><input type="text" id="certificates" placeholder="e.g. AWS Cloud Practitioner, IELTS 7.5"></div>
+
+    <button class="btn btn-gold" style="width:100%; justify-content:center; margin-top:8px;" onclick="register()">Create Account</button>
+    <div class="error-msg" id="registerError"></div>
+  </div>
+
+  <p style="text-align:center; font-size:13px; color:var(--text-muted);">
+    Already have an account? <a href="index.html#signin">Sign in →</a>
+  </p>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+async function register() {
+  const payload = {
+    name: document.getElementById('name').value,
+    studentId: document.getElementById('studentId').value,
+    email: document.getElementById('email').value,
+    password: document.getElementById('password').value,
+    department: document.getElementById('department').value,
+    level: document.getElementById('level').value,
+    semester: document.getElementById('semester').value,
+    cgpa: document.getElementById('cgpa').value,
+    creditsCompleted: document.getElementById('creditsCompleted').value,
+    field: document.getElementById('field').value,
+    country: document.getElementById('country').value,
+    familyIncome: document.getElementById('familyIncome').value,
+    gender: document.getElementById('gender').value,
+    disability: document.getElementById('disability').value,
+    extracurricular: document.getElementById('extracurricular').value,
+    researchExperience: document.getElementById('researchExperience').value,
+    skills: document.getElementById('skills').value,
+    certificates: document.getElementById('certificates').value
+  };
+
+  const errorEl = document.getElementById('registerError');
+  errorEl.textContent = '';
+
+  try {
+    const res = await apiPost('/api/register', payload);
+    localStorage.setItem('student', JSON.stringify(res.student));
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+}
+</script>
+</body>
+</html>

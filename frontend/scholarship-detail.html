@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scholarship Details — EWU Scholarship Portal</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .detail-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  .detail-header { margin-bottom: 22px; }
+  .detail-header h1 { font-size: 26px; color: var(--ink); margin: 6px 0 4px; }
+  .detail-header .provider { color: var(--text-muted); font-size: 14px; }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .info-box { background: var(--paper); border-radius: 10px; padding: 14px; }
+  .info-box .k { font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .info-box .v { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .doc-list { list-style: none; padding: 0; margin: 0; }
+  .doc-list li { padding: 9px 0; border-bottom: 1px solid var(--paper-line); font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .doc-list li:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div class="app-topbar">
+  <a href="index.html" class="brand"><img src="images/logo.png" alt="EWU"><div class="brand-text">Scholarship Portal</div></a>
+  <div class="right"><a href="dashboard.html" class="tlink">← Dashboard</a></div>
+</div>
+
+<div class="detail-wrap" id="detailWrap">
+  <div class="empty-state">Loading scholarship details…</div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const scholarshipId = params.get('id');
+const studentRaw = localStorage.getItem('student');
+const student = studentRaw ? JSON.parse(studentRaw) : null;
+
+function operatorText(op) {
+  return { min: 'at least', max: 'at most', equals: 'equal to', contains: 'containing', required: 'must be filled in' }[op] || op;
+}
+
+async function loadDetail() {
+  const wrap = document.getElementById('detailWrap');
+  if (!scholarshipId) { wrap.innerHTML = '<div class="empty-state">No scholarship specified.</div>'; return; }
+
+  try {
+    const url = student ? `/api/scholarships/${scholarshipId}?studentId=${student.id}` : `/api/scholarships/${scholarshipId}`;
+    const s = await apiGet(url);
+
+    let eligibilityHtml = '';
+    if (student && s.eligibility) {
+      eligibilityHtml = `
+        <div class="card">
+          <h3>Eligibility Checker</h3>
+          <div class="elig-verdict ${s.eligibility.isEligible ? 'eligible' : 'not-eligible'}">
+            ${s.eligibility.isEligible ? '✅ You are eligible for this scholarship' : '❌ You are not eligible for this scholarship'}
+          </div>
+          ${s.eligibility.breakdown.map(c => `
+            <div class="elig-check-row">
+              <div>
+                <div class="label">${c.label}</div>
+                <div class="values">Required: ${operatorText(c.operator)} ${c.requiredValue} &nbsp;·&nbsp; Yours: ${c.yourValue}</div>
+              </div>
+              <div class="status ${c.passed ? 'pass' : 'fail'}">${c.passed ? '✅ Pass' : '❌ Fail'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (!student) {
+      eligibilityHtml = `
+        <div class="card" style="background:var(--paper);">
+          <a href="index.html#signin">Sign in</a> to see a full eligibility breakdown for your profile against this scholarship's ${s.eligibilityCriteria.length} criteria.
+        </div>
+      `;
+    }
+
+    const docsHtml = (s.requiredDocuments || []).length
+      ? `<ul class="doc-list">${s.requiredDocuments.map(d => `<li>📄 ${d}</li>`).join('')}</ul>`
+      : '<div class="empty-state" style="padding:12px 0;">No documents specified.</div>';
+
+    wrap.innerHTML = `
+      <a href="dashboard.html" class="page-back">← Back to Dashboard</a>
+      <div class="detail-header">
+        <span class="category-tag">${s.category}</span>
+        <h1>${s.title}</h1>
+        <div class="provider">${s.provider} · ${s.department} · ${s.level}</div>
+      </div>
+
+      <div class="card">
+        <h3>Description</h3>
+        <p style="font-size:14px; line-height:1.6; color:var(--text-dark); margin:0;">${s.description}</p>
+        <div class="info-grid">
+          <div class="info-box"><div class="k">Amount</div><div class="v">${s.amount}</div></div>
+          <div class="info-box"><div class="k">Deadline</div><div class="v">${s.deadline}</div></div>
+          <div class="info-box"><div class="k">Number of Awards</div><div class="v">${s.numberOfAwards}</div></div>
+        </div>
+      </div>
+
+      ${eligibilityHtml}
+
+      <div class="card">
+        <h3>Required Documents</h3>
+        ${docsHtml}
+      </div>
+
+      <div class="card" style="display:flex; gap:12px; align-items:center;">
+        ${student ? `
+          <button class="btn btn-gold" id="applyBtn" onclick="applyNow()" ${s.hasApplied ? 'disabled' : ''}>${s.hasApplied ? 'Already Applied ✓' : 'Apply Now'}</button>
+          <button class="btn btn-outline" id="saveBtn" onclick="toggleSave()">${s.isSaved ? 'Saved ♥' : 'Save Scholarship'}</button>
+        ` : `<a href="index.html#signin" class="btn btn-gold">Sign in to Apply</a>`}
+      </div>
+    `;
+
+    window._isSaved = s.isSaved;
+  } catch (err) {
+    wrap.innerHTML = `<div class="empty-state">${err.message}</div>`;
+  }
+}
+
+async function applyNow() {
+  try {
+    await apiPost(`/api/scholarships/${scholarshipId}/apply/${student.id}`, {});
+    const btn = document.getElementById('applyBtn');
+    btn.textContent = 'Already Applied ✓';
+    btn.disabled = true;
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function toggleSave() {
+  const btn = document.getElementById('saveBtn');
+  try {
+    if (window._isSaved) {
+      await apiDelete(`/api/students/${student.id}/save/${scholarshipId}`);
+      window._isSaved = false;
+      btn.textContent = 'Save Scholarship';
+    } else {
+      await apiPost(`/api/students/${student.id}/save/${scholarshipId}`, {});
+      window._isSaved = true;
+      btn.textContent = 'Saved ♥';
+    }
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+loadDetail();
+</script>
+</body>
+</html>

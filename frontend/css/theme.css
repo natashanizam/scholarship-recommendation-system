@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink: #0c2a3d;
+  --ink-deep: #071c2b;
+  --navy: #0b5d8a;
+  --navy-light: #3d84ab;
+  --gold: #d9a441;
+  --gold-light: #f0c878;
+  --paper: #faf7f0;
+  --paper-line: #e7e0d0;
+  --card: #ffffff;
+  --text-dark: #1c2b36;
+  --text-muted: #6b7a84;
+  --success: #227a4c;
+  --success-bg: #e7f4ec;
+  --danger: #c0453f;
+  --danger-bg: #fbebea;
+  --warning: #a9711f;
+  --warning-bg: #faf1de;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--text-dark);
+  background: var(--paper);
+}
+
+h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; margin: 0; }
+
+a { color: var(--navy); }
+
+button, input, select, textarea { font-family: inherit; }

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel — EWU Scholarship Portal</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin: 22px 0 12px; }
+  .section-label:first-of-type { margin-top: 0; }
+  .builder-header { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="app-topbar">
+  <a href="index.html" class="brand"><img src="images/logo.png" alt="EWU"><div class="brand-text">Scholarship Portal · Admin</div></a>
+  <div class="right">
+    <span class="user-chip">Administrator</span>
+    <a href="#" onclick="adminLogoutClick()" class="tlink">Logout</a>
+  </div>
+</div>
+
+<div class="app-container">
+
+  <div class="card">
+    <h3 id="formTitle">Post a New Scholarship</h3>
+
+    <div class="section-label">Basic Information</div>
+    <div class="field-row-2">
+      <div class="field-group"><label>Title *</label><input type="text" id="aTitle" placeholder="e.g. Merit Scholarship 2026"></div>
+      <div class="field-group"><label>Provider *</label><input type="text" id="aProvider" placeholder="e.g. East West University"></div>
+    </div>
+    <div class="field-row-3">
+      <div class="field-group"><label>Category *</label>
+        <select id="aCategory"><option>Merit</option><option>Need Based</option><option>Departmental</option><option>External</option><option>Government</option></select>
+      </div>
+      <div class="field-group"><label>Department (or "Any")</label><input type="text" id="aDepartment" placeholder="Any"></div>
+      <div class="field-group"><label>Level</label><select id="aLevel"><option>Undergraduate</option><option>Graduate</option></select></div>
+    </div>
+    <div class="field-row-3">
+      <div class="field-group"><label>Country (or "Any")</label><input type="text" id="aCountry" placeholder="Any"></div>
+      <div class="field-group"><label>Field of Study (or "Any")</label><input type="text" id="aField" placeholder="Any"></div>
+      <div class="field-group"><label>Deadline *</label><input type="date" id="aDeadline"></div>
+    </div>
+    <div class="field-row-3">
+      <div class="field-group"><label>Award Amount (display text)</label><input type="text" id="aAmount" placeholder="e.g. Full Tuition Waiver"></div>
+      <div class="field-group"><label>Amount Value (numeric, for stats)</label><input type="number" min="0" id="aAmountValue" placeholder="e.g. 50000"></div>
+      <div class="field-group"><label>Number of Awards</label><input type="number" min="1" id="aNumAwards" placeholder="e.g. 10"></div>
+    </div>
+    <div class="field-group"><label>Description</label><textarea id="aDescription" rows="2" placeholder="Brief description of the scholarship"></textarea></div>
+
+    <div class="section-label">Eligibility Criteria</div>
+    <p style="font-size:12.5px; color:var(--text-muted); margin-top:-6px; margin-bottom:10px;">Add one or more rules. A student must pass ALL of these to be marked eligible.</p>
+    <div class="builder-header"><div>Field</div><div>Condition</div><div>Value</div><div></div></div>
+    <div id="criteriaRows"></div>
+    <button class="btn btn-outline btn-sm" onclick="addCriterionRow()">+ Add Criterion</button>
+
+    <div class="section-label">Required Documents</div>
+    <div id="docRows"></div>
+    <button class="btn btn-outline btn-sm" onclick="addDocRow()">+ Add Document</button>
+
+    <div style="margin-top:20px; display:flex; gap:10px;">
+      <button class="btn btn-gold" id="submitBtn" onclick="submitScholarship()">Publish Scholarship</button>
+      <button class="btn btn-outline" id="cancelEditBtn" onclick="resetForm()" style="display:none;">Cancel Edit</button>
+    </div>
+    <div class="error-msg" id="formError"></div>
+    <div class="success-msg" id="formSuccess"></div>
+  </div>
+
+  <h3 style="color:var(--ink); margin: 28px 0 14px;">All Posted Scholarships</h3>
+  <div class="card">
+    <table class="admin-table">
+      <thead><tr><th>Title</th><th>Category</th><th>Deadline</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+      <tbody id="tableBody"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script>
+requireAdmin();
+
+let editingId = null;
+let criterionCounter = 0;
+let docCounter = 0;
+
+const FIELD_OPTIONS = [
+  { value: 'cgpa', label: 'CGPA', type: 'numeric' },
+  { value: 'creditsCompleted', label: 'Credits Completed', type: 'numeric' },
+  { value: 'familyIncome', label: 'Family Income (monthly)', type: 'numeric' },
+  { value: 'semester', label: 'Semester', type: 'numeric' },
+  { value: 'department', label: 'Department', type: 'text' },
+  { value: 'gender', label: 'Gender', type: 'text' },
+  { value: 'extracurricular', label: 'Extracurricular Activities', type: 'presence' },
+  { value: 'researchExperience', label: 'Research Experience', type: 'presence' },
+  { value: 'skills', label: 'Skills', type: 'presence' },
+  { value: 'disability', label: 'Disability', type: 'presence' }
+];
+
+const OPERATORS_BY_TYPE = {
+  numeric: [{ value: 'min', label: 'At least (min)' }, { value: 'max', label: 'At most (max)' }],
+  text: [{ value: 'equals', label: 'Equals' }, { value: 'contains', label: 'Contains' }],
+  presence: [{ value: 'required', label: 'Must be filled in' }, { value: 'contains', label: 'Contains keyword' }]
+};
+
+function fieldType(fieldValue) {
+  const f = FIELD_OPTIONS.find(f => f.value === fieldValue);
+  return f ? f.type : 'text';
+}
+
+function addCriterionRow(data = null) {
+  const id = 'crit_' + (criterionCounter++);
+  const div = document.createElement('div');
+  div.className = 'builder-row';
+  div.id = id;
+  div.innerHTML = `
+    <select onchange="onFieldChange('${id}')" class="crit-field">
+      ${FIELD_OPTIONS.map(f => `<option value="${f.value}">${f.label}</option>`).join('')}
+    </select>
+    <select class="crit-operator"></select>
+    <input type="text" class="crit-value" placeholder="Value">
+    <button class="remove-row-btn" onclick="document.getElementById('${id}').remove()">×</button>
+  `;
+  document.getElementById('criteriaRows').appendChild(div);
+  onFieldChange(id);
+  if (data) {
+    div.querySelector('.crit-field').value = data.field;
+    onFieldChange(id);
+    div.querySelector('.crit-operator').value = data.operator;
+    div.querySelector('.crit-value').value = data.value;
+  }
+}
+
+function onFieldChange(rowId) {
+  const row = document.getElementById(rowId);
+  const field = row.querySelector('.crit-field').value;
+  const type = fieldType(field);
+  const opSelect = row.querySelector('.crit-operator');
+  opSelect.innerHTML = OPERATORS_BY_TYPE[type].map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+  const valueInput = row.querySelector('.crit-value');
+  valueInput.type = type === 'numeric' ? 'number' : 'text';
+}
+
+function addDocRow(value = '') {
+  const id = 'doc_' + (docCounter++);
+  const div = document.createElement('div');
+  div.className = 'doc-row';
+  div.id = id;
+  div.innerHTML = `
+    <input type="text" class="doc-value" placeholder="e.g. Academic Transcript" value="${value}">
+    <button class="remove-row-btn" onclick="document.getElementById('${id}').remove()">×</button>
+  `;
+  document.getElementById('docRows').appendChild(div);
+}
+
+function collectCriteria() {
+  return Array.from(document.querySelectorAll('#criteriaRows .builder-row')).map(row => {
+    const field = row.querySelector('.crit-field').value;
+    const operator = row.querySelector('.crit-operator').value;
+    let value = row.querySelector('.crit-value').value;
+    const fieldDef = FIELD_OPTIONS.find(f => f.value === field);
+    if (fieldDef.type === 'numeric') value = parseFloat(value) || 0;
+    if (operator === 'required') value = true;
+    const opLabel = OPERATORS_BY_TYPE[fieldDef.type].find(o => o.value === operator)?.label || operator;
+    return { field, operator, value, label: `${fieldDef.label} — ${opLabel}${operator !== 'required' ? ' ' + value : ''}` };
+  });
+}
+
+function collectDocs() {
+  return Array.from(document.querySelectorAll('#docRows .doc-value')).map(i => i.value).filter(v => v.trim());
+}
+
+function resetForm() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Post a New Scholarship';
+  document.getElementById('submitBtn').textContent = 'Publish Scholarship';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  ['aTitle','aProvider','aDepartment','aCountry','aField','aDeadline','aAmount','aAmountValue','aNumAwards','aDescription']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('aCategory').value = 'Merit';
+  document.getElementById('aLevel').value = 'Undergraduate';
+  document.getElementById('criteriaRows').innerHTML = '';
+  document.getElementById('docRows').innerHTML = '';
+  document.getElementById('formError').textContent = '';
+  document.getElementById('formSuccess').textContent = '';
+}
+
+async function submitScholarship() {
+  const payload = {
+    title: document.getElementById('aTitle').value,
+    provider: document.getElementById('aProvider').value,
+    category: document.getElementById('aCategory').value,
+    department: document.getElementById('aDepartment').value || 'Any',
+    country: document.getElementById('aCountry').value || 'Any',
+    level: document.getElementById('aLevel').value,
+    field: document.getElementById('aField').value || 'Any',
+    description: document.getElementById('aDescription').value,
+    amount: document.getElementById('aAmount').value,
+    amountValue: document.getElementById('aAmountValue').value || 0,
+    deadline: document.getElementById('aDeadline').value,
+    numberOfAwards: document.getElementById('aNumAwards').value || 1,
+    requiredDocuments: collectDocs(),
+    eligibilityCriteria: collectCriteria()
+  };
+
+  const errorEl = document.getElementById('formError');
+  const successEl = document.getElementById('formSuccess');
+  errorEl.textContent = '';
+  successEl.textContent = '';
+
+  try {
+    if (editingId) {
+      await adminPut(`/api/scholarships/${editingId}`, payload);
+      successEl.textContent = 'Scholarship updated successfully.';
+    } else {
+      await adminPost('/api/scholarships', payload);
+      successEl.textContent = 'Scholarship published successfully.';
+    }
+    resetForm();
+    loadTable();
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+}
+
+async function editScholarship(id) {
+  try {
+    const s = await apiGet(`/api/scholarships/${id}`);
+    editingId = id;
+    document.getElementById('formTitle').textContent = 'Edit Scholarship: ' + s.title;
+    document.getElementById('submitBtn').textContent = 'Save Changes';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+
+    document.getElementById('aTitle').value = s.title;
+    document.getElementById('aProvider').value = s.provider;
+    document.getElementById('aCategory').value = s.category;
+    document.getElementById('aDepartment').value = s.department;
+    document.getElementById('aCountry').value = s.country;
+    document.getElementById('aLevel').value = s.level;
+    document.getElementById('aField').value = s.field;
+    document.getElementById('aDeadline').value = s.deadline;
+    document.getElementById('aAmount').value = s.amount;
+    document.getElementById('aAmountValue').value = s.amountValue;
+    document.getElementById('aNumAwards').value = s.numberOfAwards;
+    document.getElementById('aDescription').value = s.description;
+
+    document.getElementById('criteriaRows').innerHTML = '';
+    (s.eligibilityCriteria || []).forEach(c => addCriterionRow(c));
+
+    document.getElementById('docRows').innerHTML = '';
+    (s.requiredDocuments || []).forEach(d => addDocRow(d));
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteScholarship(id, title) {
+  if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  try {
+    await adminDelete(`/api/scholarships/${id}`);
+    loadTable();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function toggleStatus(id, currentStatus) {
+  const newStatus = currentStatus === 'open' ? 'closed' : 'open';
+  try {
+    await adminPut(`/api/scholarships/${id}/status`, { status: newStatus });
+    loadTable();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function loadTable() {
+  const tbody = document.getElementById('tableBody');
+  try {
+    const results = await apiGet('/api/scholarships?include_closed=1&sort=newest');
+    tbody.innerHTML = results.length ? results.map(s => `
+      <tr>
+        <td>${s.title}<br><span style="color:var(--text-muted); font-size:11.5px;">${s.provider}</span></td>
+        <td>${s.category}</td>
+        <td>${s.deadline}</td>
+        <td><span class="status-pill ${s.status}">${s.status}</span></td>
+        <td>${s.views}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="editScholarship(${s.id})">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleStatus(${s.id}, '${s.status}')">${s.status === 'open' ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteScholarship(${s.id}, '${s.title.replace(/'/g, "\\'")}')">Delete</button>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" class="empty-state">No scholarships posted yet.</td></tr>';
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${err.message}</td></tr>`;
+  }
+}
+
+function adminLogoutClick() {
+  adminPost('/api/admin/logout', {}).catch(() => {});
+  localStorage.removeItem('adminToken');
+  window.location.href = 'admin-login.html';
+}
+
+loadTable();
+</script>
+</body>
+</html>

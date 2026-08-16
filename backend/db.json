@@ -1,0 +1,291 @@
+{
+  "admin": {
+    "username": "admin",
+    "password": "scrypt:32768:8:1$1xxiyg0jKthqo0Z1$1e796f1dcabde8dbd9361a4748bf07d830471108bb3425e10e67085d4245149324ac8ffac2770b5815cada784189c41d1d70fded80fc7fbff8702488bbdbbcab",
+    "token": "6e260d44aa049ac57e652b4b41ceaa6344d8835340ac122c"
+  },
+  "students": [
+    {
+      "id": 1,
+      "email": "shaidurrahaman20004@gmail.com",
+      "password": "scrypt:32768:8:1$eBdsI7C1QngP9xZs$d3767f24dacdf2190fd036956c7f794fc2b1e614d65157a004df807a259ea44f5ebf428fe08724db5fc4b7a220795c08f2679f43685573f08918c754c3c7d8e4",
+      "studentId": "2023-2-60-585",
+      "name": "Shaidur Rahaman",
+      "department": "CSE",
+      "semester": 1,
+      "cgpa": 3.75,
+      "creditsCompleted": 0,
+      "familyIncome": 0.0,
+      "gender": "Male",
+      "disability": "",
+      "extracurricular": "",
+      "researchExperience": "",
+      "skills": "",
+      "certificates": "",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "Computer Science",
+      "savedScholarships": [
+        3
+      ],
+      "recentlyViewed": [
+        3
+      ],
+      "applications": [
+        {
+          "scholarshipId": 3,
+          "title": "Need-Based Support Grant",
+          "appliedAt": "2026-08-08",
+          "status": "Submitted"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "email": "2024-3-60-645@std.ewubd.edu",
+      "password": "scrypt:32768:8:1$ExSzQNWL3j45Pnnr$c8d2d54680ea10e80a7fba58e8884678003688004bca786610fa288349ac58a202311cd0b25a1ee01a03ae584a78186fb29eab629681de6e9a74841829b80b3f",
+      "studentId": "2024-3-60-645",
+      "name": "Natasa Nizam",
+      "department": "CSE",
+      "semester": 1,
+      "cgpa": 3.67,
+      "creditsCompleted": 69,
+      "familyIncome": 40000.0,
+      "gender": "Female",
+      "disability": "",
+      "extracurricular": "",
+      "researchExperience": "",
+      "skills": "",
+      "certificates": "",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "CSE",
+      "savedScholarships": [],
+      "recentlyViewed": [
+        1
+      ],
+      "applications": []
+    },
+    {
+      "id": 3,
+      "email": "2024-3-60-646@std.ewubd.edu",
+      "password": "scrypt:32768:8:1$EC9WYMtks9ertiY3$5c4abb5ee4c153170d9239283bd128face3bd073f28b9b08e4cd6605e7ecd04ae7fec036fb151f9efb9608939ddda9811abd1a2964af63cc5acbb905acecb450",
+      "studentId": "2024-3-60-646",
+      "name": "Natasa Nizam",
+      "department": "CSE",
+      "semester": 6,
+      "cgpa": 3.67,
+      "creditsCompleted": 67,
+      "familyIncome": 40000.0,
+      "gender": "Female",
+      "disability": "",
+      "extracurricular": "",
+      "researchExperience": "",
+      "skills": "",
+      "certificates": "",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "CSE",
+      "savedScholarships": [],
+      "recentlyViewed": [
+        2
+      ],
+      "applications": []
+    }
+  ],
+  "scholarships": [
+    {
+      "id": 1,
+      "title": "EWU Merit Scholarship",
+      "provider": "EWU Foundation",
+      "category": "Merit",
+      "department": "Any",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "Any",
+      "description": "Awarded to high-achieving undergraduate students based on academic performance across all departments.",
+      "amount": "50% Tuition Waiver",
+      "amountValue": 150000,
+      "deadline": "2026-09-30",
+      "numberOfAwards": 20,
+      "requiredDocuments": [
+        "Academic Transcript",
+        "Recommendation Letter",
+        "National ID / Birth Certificate"
+      ],
+      "eligibilityCriteria": [
+        {
+          "field": "cgpa",
+          "operator": "min",
+          "value": 3.5,
+          "label": "Minimum CGPA"
+        },
+        {
+          "field": "creditsCompleted",
+          "operator": "min",
+          "value": 30,
+          "label": "Minimum Credits Completed"
+        }
+      ],
+      "status": "open",
+      "views": 5,
+      "createdAt": "2026-07-01"
+    },
+    {
+      "id": 2,
+      "title": "DAAD Graduate Scholarship",
+      "provider": "DAAD (Germany)",
+      "category": "External",
+      "department": "CSE",
+      "country": "Germany",
+      "level": "Graduate",
+      "field": "Computer Science",
+      "description": "Supports international graduate students pursuing a Master's or PhD in Germany, covering tuition and living costs.",
+      "amount": "Full Funding + Stipend",
+      "amountValue": 1200000,
+      "deadline": "2026-10-15",
+      "numberOfAwards": 5,
+      "requiredDocuments": [
+        "Academic Transcript",
+        "Statement of Purpose",
+        "Two Recommendation Letters",
+        "IELTS/TOEFL Score"
+      ],
+      "eligibilityCriteria": [
+        {
+          "field": "cgpa",
+          "operator": "min",
+          "value": 3.2,
+          "label": "Minimum CGPA"
+        },
+        {
+          "field": "department",
+          "operator": "equals",
+          "value": "CSE",
+          "label": "Department must be CSE"
+        }
+      ],
+      "status": "open",
+      "views": 3,
+      "createdAt": "2026-07-01"
+    },
+    {
+      "id": 3,
+      "title": "Need-Based Support Grant",
+      "provider": "Local NGO Trust",
+      "category": "Need Based",
+      "department": "Any",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "Any",
+      "description": "Financial support grant for undergraduate students from low-income families who demonstrate consistent academic effort.",
+      "amount": "BDT 30,000",
+      "amountValue": 30000,
+      "deadline": "2026-08-25",
+      "numberOfAwards": 15,
+      "requiredDocuments": [
+        "Family Income Certificate",
+        "Academic Transcript"
+      ],
+      "eligibilityCriteria": [
+        {
+          "field": "cgpa",
+          "operator": "min",
+          "value": 2.5,
+          "label": "Minimum CGPA"
+        },
+        {
+          "field": "familyIncome",
+          "operator": "max",
+          "value": 25000,
+          "label": "Family Income (Max, BDT/month)"
+        }
+      ],
+      "status": "open",
+      "views": 13,
+      "createdAt": "2026-07-01"
+    },
+    {
+      "id": 4,
+      "title": "Chevening Scholarship",
+      "provider": "UK Government",
+      "category": "Government",
+      "department": "Any",
+      "country": "United Kingdom",
+      "level": "Graduate",
+      "field": "Any",
+      "description": "The UK government's global scholarship programme, fully funding a one-year Master's degree for future leaders.",
+      "amount": "Full Funding",
+      "amountValue": 2000000,
+      "deadline": "2026-11-05",
+      "numberOfAwards": 3,
+      "requiredDocuments": [
+        "Academic Transcript",
+        "Two Reference Letters",
+        "Personal Essays",
+        "Valid Passport"
+      ],
+      "eligibilityCriteria": [
+        {
+          "field": "cgpa",
+          "operator": "min",
+          "value": 3.0,
+          "label": "Minimum CGPA"
+        },
+        {
+          "field": "extracurricular",
+          "operator": "required",
+          "value": true,
+          "label": "Leadership / Extracurricular Experience Required"
+        }
+      ],
+      "status": "open",
+      "views": 0,
+      "createdAt": "2026-07-01"
+    },
+    {
+      "id": 5,
+      "title": "CSE Departmental Excellence Award",
+      "provider": "CSE Department, EWU",
+      "category": "Departmental",
+      "department": "CSE",
+      "country": "Bangladesh",
+      "level": "Undergraduate",
+      "field": "Computer Science",
+      "description": "Awarded to outstanding CSE undergraduate students with strong technical skills and project or research involvement.",
+      "amount": "25,000 BDT + Certificate",
+      "amountValue": 25000,
+      "deadline": "2026-09-10",
+      "numberOfAwards": 10,
+      "requiredDocuments": [
+        "Academic Transcript",
+        "Project/Research Summary"
+      ],
+      "eligibilityCriteria": [
+        {
+          "field": "cgpa",
+          "operator": "min",
+          "value": 3.7,
+          "label": "Minimum CGPA"
+        },
+        {
+          "field": "department",
+          "operator": "equals",
+          "value": "CSE",
+          "label": "Department must be CSE"
+        },
+        {
+          "field": "skills",
+          "operator": "contains",
+          "value": "Python",
+          "label": "Must list Python as a skill"
+        }
+      ],
+      "status": "open",
+      "views": 5,
+      "createdAt": "2026-07-01"
+    }
+  ],
+  "nextStudentId": 4,
+  "nextScholarshipId": 6
+}
